@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎀 小金库日记 · 打工人存钱小管家</title>
+  <style>
+    :root {
+      --bg: #FFF6F8;
+      --card: #FFFFFF;
+      --text: #4A3548;
+      --muted: #9D7F97;
+      --line: #F9E2EC;
+      --pink: #EC4899;
+      --pink-soft: #F472B6;
+      --pink-light: #FCE7F3;
+      --peach: #FED7AA;
+      --lavender: #E9D5FF;
+      --mint: #D1FAE5;
+      --mint-text: #047857;
+      --rose-text: #BE123C;
+      --shadow: 0 8px 24px rgba(236, 72, 153, 0.08);
+      --shadow-sm: 0 4px 12px rgba(236, 72, 153, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 14px 14px 40px;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(251, 207, 232, 0.45) 0%, transparent 32%),
+        radial-gradient(circle at 90% 18%, rgba(233, 213, 255, 0.4) 0%, transparent 30%),
+        radial-gradient(circle at 80% 88%, rgba(254, 215, 170, 0.35) 0%, transparent 28%);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* 顶部标题栏 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--pink);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .menu-btn:active { transform: scale(0.94); }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-pill {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pink);
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(251, 207, 232, 0.55);
+      margin-bottom: 14px;
+    }
+
+    /* 当日主卡片 */
+    .hero {
+      background: linear-gradient(135deg, #F472B6 0%, #EC4899 58%, #DB2777 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px 18px 14px;
+      box-shadow: 0 12px 28px rgba(236, 72, 153, 0.25);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "✨";
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      font-size: 22px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .hero.over {
+      background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%);
+      box-shadow: 0 12px 28px rgba(225, 29, 72, 0.24);
+    }
+
+    .hero-label {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.92;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-amount {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin: 4px 0 10px;
+      line-height: 1.1;
+    }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .hero-status {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #FFFFFF;
+      transition: width 0.3s ease;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* 区块标题 */
+    .sec-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+    .sec-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* 2x2 快捷分类按钮 */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .q-btn {
+      border: 1px solid var(--line);
+      background: #FFF9FB;
+      border-radius: 18px;
+      padding: 15px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .q-btn:active { transform: scale(0.96); }
+    .q-btn.food { background: #FFF7ED; border-color: #FED7AA; }
+    .q-btn.shop { background: #FDF2F8; border-color: #FBCFE8; }
+    .q-btn.play { background: #F5F3FF; border-color: #E9D5FF; }
+    .q-btn.move { background: #ECFDF5; border-color: #A7F3D0; }
+    .q-emoji { font-size: 22px; line-height: 1; }
+
+    /* 今日记录列表 */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #FFF9FB;
+      border: 1px solid var(--line);
+    }
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .tx-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--pink-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .tx-note {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tx-amt {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--rose-text);
+      white-space: nowrap;
+    }
+    .del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: none;
+      background: #FDE8EE;
+      color: #BE123C;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* 左侧滑出菜单抽屉 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 53, 72, 0.32);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: #FFF9FB;
+      box-shadow: 10px 0 32px rgba(236, 72, 153, 0.16);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateX(-100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 61;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 4px;
+    }
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--pink);
+      margin: 0;
+    }
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .drawer-item {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .drawer-item:active { transform: scale(0.98); background: var(--pink-light); }
+    .drawer-item-icon { font-size: 18px; }
+
+    /* 抽屉内三账户总存款展示卡 */
+    .drawer-total-box {
+      margin: -4px 0 4px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FDF2F8, #F5F3FF);
+      border: 1px solid #FBCFE8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .drawer-total-box strong {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--pink);
+    }
+
+    /* 弹窗 / 独立页面浮层 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 53, 72, 0.38);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 18px 44px rgba(74, 53, 72, 0.22);
+      border: 1px solid var(--line);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .modal-desc {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 表单元素 */
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    input[type="number"],
+    input[type="text"],
+    input[type="month"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #F3D1E0;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #FFF9FB;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--pink);
+      background: #FFFFFF;
+    }
+    .big-input {
+      font-size: 24px !important;
+      font-weight: 900;
+      text-align: center;
+      color: var(--pink) !important;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      min-width: 96px;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #F472B6, #EC4899);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.22);
+    }
+    .btn-soft {
+      background: var(--pink-light);
+      color: var(--pink);
+    }
+    .btn-danger {
+      background: #FFE4E6;
+      color: #BE123C;
+    }
+    .btn-mint {
+      background: var(--mint);
+      color: var(--mint-text);
+    }
+
+    /* 汇总提示框 */
+    .summary-box {
+      background: linear-gradient(135deg, #FDF2F8, #F5F3FF);
+      border: 1px solid #FBCFE8;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+      text-align: center;
+    }
+    .summary-box .s-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .summary-box .s-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--pink);
+      margin-top: 2px;
+    }
+    .summary-box .s-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* 动态平衡切换与日志 */
+    .seg-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #FCE7F3;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--pink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .adj-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #FFF9FB;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    /* 分类汇总标签 */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      background: #FFF9FB;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* 折叠行（日 / 月记录） */
+    .accordion {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: #FFF9FB;
+    }
+    .acc-head {
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .acc-body {
+      display: none;
+      padding: 8px 10px 10px;
+      border-top: 1px solid var(--line);
+    }
+    .accordion.open .acc-body { display: block; }
+    .acc-subrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .acc-subrow:last-child { margin-bottom: 0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(74, 53, 72, 0.94);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 1. 顶部栏 -->
+    <header class="header">
+      <button class="menu-btn" onclick="openDrawer()" aria-label="打开菜单">☰</button>
+      <h1 class="app-title">🎀 小金库日记</h1>
+      <div class="date-pill" id="todayDatePill">--/--</div>
+    </header>
+
+    <!-- 2. 当日主卡片 -->
+    <section class="hero" id="heroCard">
+      <div class="hero-label">今日可花额度</div>
+      <div class="hero-amount" id="dailyBudgetText">RM 0.00</div>
+      <div class="hero-row">
+        <span id="todaySpentText">今日已花 RM 0.00</span>
+        <span class="hero-status" id="todayStatusText">还剩 RM 0.00</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="todayProgressBar"></div>
+      </div>
+      <div class="hero-badge" id="heroGoalBadge">本月应存 RM 1,000.00 · 剩余 12 个月</div>
+    </section>
+
+    <!-- 3. 4 个快捷分类按钮（2x2） -->
+    <section class="card">
+      <div class="sec-title">
+        <span>✨ 快速记一笔</span>
+        <span class="sec-sub">点按钮直接输入</span>
+      </div>
+      <div class="quick-grid">
+        <button class="q-btn food" onclick="openAddModal('food')">
+          <span class="q-emoji">🍜</span><span>食物</span>
+        </button>
+        <button class="q-btn shop" onclick="openAddModal('shopping')">
+          <span class="q-emoji">🛍️</span><span>购物</span>
+        </button>
+        <button class="q-btn play" onclick="openAddModal('entertainment')">
+          <span class="q-emoji">🎮</span><span>娱乐</span>
+        </button>
+        <button class="q-btn move" onclick="openAddModal('transport')">
+          <span class="q-emoji">🚗</span><span>交通</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 今日记录 -->
+    <section class="card">
+      <div class="sec-title">
+        <span>📝 今日记录</span>
+        <span class="sec-sub" id="todayCountText">0 笔</span>
+      </div>
+      <div class="tx-list" id="todayTxList"></div>
+    </section>
+  </div>
+
+  <!-- 左侧滑出菜单抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="sideDrawer" aria-label="功能菜单">
+    <div class="drawer-header">
+      <h2 class="drawer-title">🎀 小金库菜单</h2>
+      <button class="drawer-close" onclick="closeDrawer()" aria-label="关闭菜单">✕</button>
+    </div>
+    <button class="drawer-item" onclick="openFromDrawer('assetsModal')">
+      <span class="drawer-item-icon">👛</span><span>三账户资产</span>
+    </button>
+    <div class="drawer-total-box">
+      <span>当前总存款</span>
+      <strong id="drawerTotalAssetsText">RM 0.00</strong>
+    </div>
+    <button class="drawer-item" onclick="openFromDrawer('goalModal')">
+      <span class="drawer-item-icon">🎯</span><span>存钱目标与动态平衡</span>
+    </button>
+    <button class="drawer-item" onclick="openFromDrawer('monthModal')">
+      <span class="drawer-item-icon">📅</span><span>月度记录</span>
+    </button>
+    <button class="drawer-item" onclick="openFromDrawer('yearModal')">
+      <span class="drawer-item-icon">🗓️</span><span>年度记录</span>
+    </button>
+    <button class="drawer-item" onclick="openFromDrawer('backupModal')">
+      <span class="drawer-item-icon">💾</span><span>备份与恢复</span>
+    </button>
+  </aside>
+
+  <!-- 弹窗：新增支出 -->
+  <div class="modal-backdrop" id="addModal" onclick="if(event.target===this) closeModal('addModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="addModalTitle">🍜 记一笔食物</h3>
+        <button class="drawer-close" onclick="closeModal('addModal')">✕</button>
+      </div>
+      <form onsubmit="submitExpense(event)">
+        <div class="field">
+          <label>花了多少钱 (RM)</label>
+          <input id="addAmtInput" class="big-input" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required />
+        </div>
+        <div class="field">
+          <label>备注（可选，默认分类名）</label>
+          <input id="addNoteInput" type="text" placeholder="比如：午餐 / 奶茶 / Grab" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" onclick="closeModal('addModal')">取消</button>
+          <button type="submit" class="btn btn-primary">记下这笔</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：三账户资产 -->
+  <div class="modal-backdrop" id="assetsModal" onclick="if(event.target===this) closeModal('assetsModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>👛 三账户资产</h3>
+        <button class="drawer-close" onclick="closeModal('assetsModal')">✕</button>
+      </div>
+      <p class="modal-desc">手动输入当前余额，小金库会自动帮你算总资产哦。</p>
+      <div class="summary-box">
+        <div class="s-label">当前总资产</div>
+        <div class="s-val" id="totalAssetsText">RM 0.00</div>
+      </div>
+      <form onsubmit="saveAssets(event)">
+        <div class="field">
+          <label>💵 现金 (Cash)</label>
+          <input id="assetCash" type="number" inputmode="decimal" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label>📱 TnG 电子钱包</label>
+          <input id="assetTng" type="number" inputmode="decimal" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label>🏦 银行账户 (Bank)</label>
+          <input id="assetBank" type="number" inputmode="decimal" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" onclick="closeModal('assetsModal')">关闭</button>
+          <button type="submit" class="btn btn-primary">保存资产</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：存钱目标与动态平衡 -->
+  <div class="modal-backdrop" id="goalModal" onclick="if(event.target===this) closeModal('goalModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎯 存钱目标与动态平衡</h3>
+        <button class="drawer-close" onclick="closeModal('goalModal')">✕</button>
+      </div>
+      <p class="modal-desc">不用设每月花多少，只管存钱目标！今日可花额度 = (月薪 - 当前每月应存) ÷ 当月天数。</p>
+
+      <div class="summary-box">
+        <div class="s-label">当前每月应存目标</div>
+        <div class="s-val" id="modalMonthlySaveText">RM 1,000.00</div>
+        <div class="s-sub" id="modalDailyAllowSub">本月每日可花 RM 0.00</div>
+      </div>
+
+      <form onsubmit="saveGoalSettings(event)">
+        <div class="grid-2">
+          <div class="field">
+            <label>💰 月薪 (RM)</label>
+            <input id="goalSalary" type="number" inputmode="decimal" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label>🎯 总存钱目标 (RM)</label>
+            <input id="goalTarget" type="number" inputmode="decimal" step="0.01" min="0" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>📆 目标总月数</label>
+            <input id="goalTotalMonths" type="number" inputmode="numeric" min="1" max="120" required />
+          </div>
+          <div class="field">
+            <label>⏳ 剩余月数</label>
+            <input id="goalRemainingMonths" type="number" inputmode="numeric" min="1" max="120" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-soft" style="width:100%">保存基础目标设置</button>
+      </form>
+
+      <div class="divider"></div>
+
+      <div class="sec-title" style="margin-bottom:8px">
+        <span>⚖️ 月度动态平衡</span>
+      </div>
+      <div class="seg-switch">
+        <button type="button" class="seg-btn active" id="segShortfall" onclick="setAdjType('shortfall')">🥺 少存了</button>
+        <button type="button" class="seg-btn" id="segSurplus" onclick="setAdjType('surplus')">🥰 多存了</button>
+      </div>
+      <form onsubmit="applyAdjustment(event)">
+        <div class="grid-2">
+          <div class="field">
+            <label id="adjAmtLabel">少存金额 (RM)</label>
+            <input id="adjAmount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="例如 200" required />
+          </div>
+          <div class="field">
+            <label>分摊到剩下几个月</label>
+            <input id="adjMonths" type="number" inputmode="numeric" min="1" max="120" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">计算并平均分摊</button>
+      </form>
+
+      <div style="margin-top:12px">
+        <div class="sec-title" style="font-size:13px;margin-bottom:6px">
+          <span>📋 调整记录</span>
+          <button type="button" class="del-btn" style="width:auto;padding:0 8px;font-size:11px" onclick="resetAdjustments()">清空调整</button>
+        </div>
+        <div id="adjLogList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：月度记录 -->
+  <div class="modal-backdrop" id="monthModal" onclick="if(event.target===this) closeModal('monthModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📅 月度记录</h3>
+        <button class="drawer-close" onclick="closeModal('monthModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>选择月份</label>
+        <input type="month" id="monthPicker" onchange="renderMonthModal()" />
+      </div>
+      <div class="summary-box">
+        <div class="s-label">本月总支出</div>
+        <div class="s-val" id="monthTotalText">RM 0.00</div>
+      </div>
+      <div class="chip-row" id="monthCatChips"></div>
+      <div id="monthDayList"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗：年度记录 -->
+  <div class="modal-backdrop" id="yearModal" onclick="if(event.target===this) closeModal('yearModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🗓️ 年度记录</h3>
+        <button class="drawer-close" onclick="closeModal('yearModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>选择年份</label>
+        <select id="yearPicker" onchange="renderYearModal()"></select>
+      </div>
+      <div class="summary-box">
+        <div class="s-label">本年总支出</div>
+        <div class="s-val" id="yearTotalText">RM 0.00</div>
+      </div>
+      <div id="yearMonthList"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗：备份与恢复 -->
+  <div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeModal('backupModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💾 备份与恢复</h3>
+        <button class="drawer-close" onclick="closeModal('backupModal')">✕</button>
+      </div>
+      <p class="modal-desc">数据保存在你的手机浏览器本地。建议定期导出备份 `.json` 文件，防止误清缓存哦。</p>
+      <div class="btn-row" style="margin-top:0">
+        <button type="button" class="btn btn-primary" onclick="downloadBackupJson()">⬇️ 下载 JSON</button>
+        <button type="button" class="btn btn-soft" onclick="copyBackupJson()">📋 复制备份</button>
+      </div>
+      <div class="divider"></div>
+      <div class="field">
+        <label>从 JSON 文件恢复</label>
+        <input type="file" id="importFileInput" accept=".json,application/json" onchange="importBackupFile(event)" />
+      </div>
+      <div class="field">
+        <label>或粘贴备份 JSON 内容</label>
+        <textarea id="backupText" rows="4" placeholder="粘贴备份码到这里..."></textarea>
+      </div>
+      <button type="button" class="btn btn-mint" style="width:100%" onclick="importBackupText()">恢复粘贴的备份</button>
+      <div class="divider"></div>
+      <button type="button" class="btn btn-danger" style="width:100%" onclick="openConfirmClear()">🗑️ 清空所有数据</button>
+    </div>
+  </div>
+
+  <!-- 弹窗：确认清空 -->
+  <div class="modal-backdrop" id="confirmClearModal" onclick="if(event.target===this) closeModal('confirmClearModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>确定清空所有数据吗？</h3>
+        <button class="drawer-close" onclick="closeModal('confirmClearModal')">✕</button>
+      </div>
+      <p class="modal-desc">清空后资产、目标设置、调整记录和所有消费记录都会恢复初始状态，无法撤回哦。</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-soft" onclick="closeModal('confirmClearModal')">先留着</button>
+        <button type="button" class="btn btn-danger" onclick="clearAllData()">确定清空</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'girly_worker_budget_v1';
+
+    const CATEGORIES = {
+      food:          { key: 'food',          name: '食物', emoji: '🍜' },
+      shopping:      { key: 'shopping',      name: '购物', emoji: '🛍️' },
+      entertainment: { key: 'entertainment', name: '娱乐', emoji: '🎮' },
+      transport:     { key: 'transport',     name: '交通', emoji: '🚗' }
+    };
+
+    function defaultState() {
+      return {
+        accounts: { cash: 0, tng: 0, bank: 0 },
+        goal: {
+          salary: 3000,
+          targetTotal: 12000,
+          totalMonths: 12,
+          remainingMonths: 12,
+          monthlyAdjustment: 0 // 正数表示每月需多存，负数表示每月可少存
+        },
+        adjustments: [],
+        expenses: []
+      };
+    }
+
+    let state = loadState();
+    let activeCategoryKey = 'food';
+    let currentAdjType = 'shortfall';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          accounts: { ...defaultState().accounts, ...(parsed.accounts || {}) },
+          goal: { ...defaultState().goal, ...(parsed.goal || {}) },
+          adjustments: Array.isArray(parsed.adjustments) ? parsed.adjustments : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showToast('保存失败，浏览器空间不足啦');
+      }
+    }
+
+    // 日期工具
+    function getTodayStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getCurrentMonthStr(d = new Date()) {
+      return getTodayStr(d).slice(0, 7);
+    }
+
+    function getDaysInMonth(year, monthIndex0) {
+      return new Date(year, monthIndex0 + 1, 0).getDate();
+    }
+
+    function fmtRM(val) {
+      return `RM ${Number(val || 0).toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // 核心计算：基础月存额 + 动态平衡调整 = 当前每月应存额
+    function getGoalMetrics() {
+      const salary = Math.max(0, Number(state.goal.salary || 0));
+      const targetTotal = Math.max(0, Number(state.goal.targetTotal || 0));
+      const totalMonths = Math.max(1, Number(state.goal.totalMonths || 12));
+      const remainingMonths = Math.max(1, Number(state.goal.remainingMonths || 1));
+      const baseMonthlySave = targetTotal / totalMonths;
+      const monthlySave = Math.max(0, baseMonthlySave + Number(state.goal.monthlyAdjustment || 0));
+
+      const now = new Date();
+      const daysInMonth = getDaysInMonth(now.getFullYear(), now.getMonth());
+      const dailyBudget = Math.max(0, (salary - monthlySave) / daysInMonth);
+
+      return { salary, targetTotal, totalMonths, remainingMonths, baseMonthlySave, monthlySave, daysInMonth, dailyBudget };
+    }
+
+    function getTodayExpenses() {
+      const today = getTodayStr();
+      return state.expenses.filter(e => e.date === today);
+    }
+
+    // 主屏渲染
+    function renderMain() {
+      const now = new Date();
+      document.getElementById('todayDatePill').textContent = `${now.getMonth() + 1}月${now.getDate()}日`;
+
+      updateTotalAssetsPreview();
+
+      const { monthlySave, remainingMonths, dailyBudget } = getGoalMetrics();
+      const todayList = getTodayExpenses();
+      const todaySpent = todayList.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const diff = dailyBudget - todaySpent;
+      const ratio = dailyBudget > 0 ? Math.min(100, (todaySpent / dailyBudget) * 100) : (todaySpent > 0 ? 100 : 0);
+
+      const hero = document.getElementById('heroCard');
+      hero.classList.toggle('over', diff < 0);
+
+      document.getElementById('dailyBudgetText').textContent = fmtRM(dailyBudget);
+      document.getElementById('todaySpentText').textContent = `今日已花 ${fmtRM(todaySpent)}`;
+      document.getElementById('todayStatusText').textContent = diff >= 0
+        ? `还剩 ${fmtRM(diff)}`
+        : `超支 ${fmtRM(Math.abs(diff))}`;
+      document.getElementById('todayProgressBar').style.width = `${ratio}%`;
+      document.getElementById('heroGoalBadge').textContent = `本月应存 ${fmtRM(monthlySave)} · 剩余 ${remainingMonths} 个月`;
+
+      document.getElementById('todayCountText').textContent = `${todayList.length} 笔`;
+      const listEl = document.getElementById('todayTxList');
+      if (!todayList.length) {
+        listEl.innerHTML = `<div class="empty-state">今天还没花钱，太棒啦 ✨</div>`;
+      } else {
+        listEl.innerHTML = todayList.map(tx => {
+          const cat = CATEGORIES[tx.category] || { emoji: '💗', name: '其他' };
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-icon">${cat.emoji}</div>
+                <div style="min-width:0">
+                  <div class="tx-note">${escapeHtml(tx.note || cat.name)}</div>
+                  <div class="tx-time">${escapeHtml(tx.time || '')} · ${cat.name}</div>
+                </div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amt">-${fmtRM(tx.amount)}</span>
+                <button class="del-btn" onclick="deleteExpense('${escapeHtml(tx.id)}')" title="删除">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 抽屉与弹窗控制
+    function openDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('sideDrawer').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('sideDrawer').classList.remove('open');
+    }
+    function openFromDrawer(modalId) {
+      closeDrawer();
+      if (modalId === 'assetsModal') openAssetsModal();
+      if (modalId === 'goalModal') openGoalModal();
+      if (modalId === 'monthModal') openMonthModal();
+      if (modalId === 'yearModal') openYearModal();
+      if (modalId === 'backupModal') openBackupModal();
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // 新增支出
+    function openAddModal(catKey) {
+      activeCategoryKey = catKey;
+      const cat = CATEGORIES[catKey];
+      document.getElementById('addModalTitle').textContent = `${cat.emoji} 记一笔${cat.name}`;
+      const amtInput = document.getElementById('addAmtInput');
+      const noteInput = document.getElementById('addNoteInput');
+      amtInput.value = '';
+      noteInput.value = '';
+      document.getElementById('addModal').classList.add('open');
+      setTimeout(() => amtInput.focus(), 80);
+    }
+
+    function submitExpense(e) {
+      e.preventDefault();
+      const amt = Math.round(Number(document.getElementById('addAmtInput').value) * 100) / 100;
+      if (!amt || amt <= 0) return;
+      const cat = CATEGORIES[activeCategoryKey];
+      const note = document.getElementById('addNoteInput').value.trim() || cat.name;
+      const now = new Date();
+      state.expenses.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: getTodayStr(now),
+        time: now.toTimeString().slice(0, 5),
+        category: activeCategoryKey,
+        note,
+        amount: amt
+      });
+      saveState();
+      closeModal('addModal');
+      renderMain();
+      showToast(`已记下 ${cat.emoji} ${fmtRM(amt)}`);
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderMain();
+      if (document.getElementById('monthModal').classList.contains('open')) renderMonthModal();
+      if (document.getElementById('yearModal').classList.contains('open')) renderYearModal();
+      showToast('已删除该笔记录');
+    }
+
+    // 三账户资产
+    function openAssetsModal() {
+      document.getElementById('assetCash').value = Number(state.accounts.cash || 0);
+      document.getElementById('assetTng').value = Number(state.accounts.tng || 0);
+      document.getElementById('assetBank').value = Number(state.accounts.bank || 0);
+      updateTotalAssetsPreview();
+      document.getElementById('assetsModal').classList.add('open');
+    }
+
+    function updateTotalAssetsPreview() {
+      const cash = Number(state.accounts.cash || 0);
+      const tng = Number(state.accounts.tng || 0);
+      const bank = Number(state.accounts.bank || 0);
+      const totalStr = fmtRM(cash + tng + bank);
+      const modalEl = document.getElementById('totalAssetsText');
+      if (modalEl) modalEl.textContent = totalStr;
+      const drawerEl = document.getElementById('drawerTotalAssetsText');
+      if (drawerEl) drawerEl.textContent = totalStr;
+    }
+
+    function saveAssets(e) {
+      e.preventDefault();
+      state.accounts.cash = Math.round((Number(document.getElementById('assetCash').value) || 0) * 100) / 100;
+      state.accounts.tng = Math.round((Number(document.getElementById('assetTng').value) || 0) * 100) / 100;
+      state.accounts.bank = Math.round((Number(document.getElementById('assetBank').value) || 0) * 100) / 100;
+      saveState();
+      updateTotalAssetsPreview();
+      showToast('三账户资产已更新 👛');
+    }
+
+    // 存钱目标与动态平衡
+    function openGoalModal() {
+      document.getElementById('goalSalary').value = state.goal.salary;
+      document.getElementById('goalTarget').value = state.goal.targetTotal;
+      document.getElementById('goalTotalMonths').value = state.goal.totalMonths;
+      document.getElementById('goalRemainingMonths').value = state.goal.remainingMonths;
+      document.getElementById('adjMonths').value = Math.max(1, Number(state.goal.remainingMonths || 12) - 1);
+      document.getElementById('adjAmount').value = '';
+      renderGoalSummary();
+      renderAdjLogs();
+      document.getElementById('goalModal').classList.add('open');
+    }
+
+    function renderGoalSummary() {
+      const { monthlySave, dailyBudget, remainingMonths } = getGoalMetrics();
+      document.getElementById('modalMonthlySaveText').textContent = fmtRM(monthlySave);
+      document.getElementById('modalDailyAllowSub').textContent = `本月每日可花 ${fmtRM(dailyBudget)} · 剩余 ${remainingMonths} 个月`;
+    }
+
+    function saveGoalSettings(e) {
+      e.preventDefault();
+      state.goal.salary = Math.max(0, Number(document.getElementById('goalSalary').value) || 0);
+      state.goal.targetTotal = Math.max(0, Number(document.getElementById('goalTarget').value) || 0);
+      state.goal.totalMonths = Math.max(1, parseInt(document.getElementById('goalTotalMonths').value, 10) || 12);
+      state.goal.remainingMonths = Math.max(1, parseInt(document.getElementById('goalRemainingMonths').value, 10) || 1);
+      saveState();
+      renderGoalSummary();
+      renderMain();
+      showToast('基础存钱目标已保存 🎯');
+    }
+
+    function setAdjType(type) {
+      currentAdjType = type;
+      document.getElementById('segShortfall').classList.toggle('active', type === 'shortfall');
+      document.getElementById('segSurplus').classList.toggle('active', type === 'surplus');
+      document.getElementById('adjAmtLabel').textContent = type === 'shortfall' ? '少存金额 (RM)' : '多存金额 (RM)';
+    }
+
+    function applyAdjustment(e) {
+      e.preventDefault();
+      const amount = Math.round(Number(document.getElementById('adjAmount').value) * 100) / 100;
+      const spreadMonths = Math.max(1, parseInt(document.getElementById('adjMonths').value, 10) || 1);
+      if (!amount || amount <= 0) return;
+
+      const deltaPerMonth = (currentAdjType === 'shortfall' ? amount : -amount) / spreadMonths;
+      state.goal.monthlyAdjustment = Math.round((Number(state.goal.monthlyAdjustment || 0) + deltaPerMonth) * 100) / 100;
+      state.goal.remainingMonths = spreadMonths;
+
+      state.adjustments.unshift({
+        id: `${Date.now()}`,
+        date: getTodayStr(),
+        type: currentAdjType,
+        amount,
+        spreadMonths,
+        deltaPerMonth: Math.round(deltaPerMonth * 100) / 100
+      });
+
+      saveState();
+      document.getElementById('goalRemainingMonths').value = spreadMonths;
+      document.getElementById('adjAmount').value = '';
+      renderGoalSummary();
+      renderAdjLogs();
+      renderMain();
+      showToast(currentAdjType === 'shortfall'
+        ? `已分摊：每月多存 ${fmtRM(Math.abs(deltaPerMonth))}`
+        : `太棒啦：每月少存 ${fmtRM(Math.abs(deltaPerMonth))}`);
+    }
+
+    function renderAdjLogs() {
+      const box = document.getElementById('adjLogList');
+      if (!state.adjustments.length) {
+        box.innerHTML = `<div class="empty-state" style="padding:10px 0">暂无动态调整记录</div>`;
+        return;
+      }
+      box.innerHTML = state.adjustments.map(a => `
+        <div class="adj-item">
+          <div>
+            <strong>${a.type === 'shortfall' ? '🥺 少存' : '🥰 多存'} ${fmtRM(a.amount)}</strong>
+            <div style="color:var(--muted);font-size:11px">${a.date} · 分摊到 ${a.spreadMonths} 个月（每月 ${a.deltaPerMonth >= 0 ? '+' : ''}${fmtRM(a.deltaPerMonth)}）</div>
+          </div>
+          <button type="button" class="del-btn" onclick="undoAdjustment('${a.id}')" title="撤销">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function undoAdjustment(id) {
+      const idx = state.adjustments.findIndex(a => a.id === id);
+      if (idx === -1) return;
+      const item = state.adjustments[idx];
+      state.goal.monthlyAdjustment = Math.round((Number(state.goal.monthlyAdjustment || 0) - Number(item.deltaPerMonth || 0)) * 100) / 100;
+      state.adjustments.splice(idx, 1);
+      saveState();
+      renderGoalSummary();
+      renderAdjLogs();
+      renderMain();
+      showToast('已撤销该条调整');
+    }
+
+    function resetAdjustments() {
+      state.goal.monthlyAdjustment = 0;
+      state.adjustments = [];
+      saveState();
+      renderGoalSummary();
+      renderAdjLogs();
+      renderMain();
+      showToast('已清空所有动态调整');
+    }
+
+    // 月度记录
+    function openMonthModal() {
+      const picker = document.getElementById('monthPicker');
+      if (!picker.value) picker.value = getCurrentMonthStr();
+      renderMonthModal();
+      document.getElementById('monthModal').classList.add('open');
+    }
+
+    function renderMonthModal() {
+      const monthStr = document.getElementById('monthPicker').value || getCurrentMonthStr();
+      const monthTxs = state.expenses.filter(e => String(e.date).startsWith(monthStr));
+      const total = monthTxs.reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById('monthTotalText').textContent = fmtRM(total);
+
+      // 分类汇总
+      const catSums = {};
+      Object.keys(CATEGORIES).forEach(k => catSums[k] = 0);
+      monthTxs.forEach(e => { catSums[e.category] = (catSums[e.category] || 0) + Number(e.amount || 0); });
+      document.getElementById('monthCatChips').innerHTML = Object.values(CATEGORIES).map(c =>
+        `<span class="chip">${c.emoji} ${c.name} ${fmtRM(catSums[c.key] || 0)}</span>`
+      ).join('');
+
+      // 按天分组
+      const dayMap = {};
+      monthTxs.forEach(e => {
+        if (!dayMap[e.date]) dayMap[e.date] = [];
+        dayMap[e.date].push(e);
+      });
+      const days = Object.keys(dayMap).sort((a, b) => b.localeCompare(a));
+      const listEl = document.getElementById('monthDayList');
+      if (!days.length) {
+        listEl.innerHTML = `<div class="empty-state">这个月还没有消费记录哦 ✨</div>`;
+        return;
+      }
+      listEl.innerHTML = days.map(day => {
+        const items = dayMap[day];
+        const daySum = items.reduce((s, e) => s + Number(e.amount || 0), 0);
+        return `
+          <div class="accordion">
+            <button type="button" class="acc-head" onclick="this.parentElement.classList.toggle('open')">
+              <span>${day}（${items.length}笔）</span>
+              <span style="color:var(--rose-text)">-${fmtRM(daySum)} ▾</span>
+            </button>
+            <div class="acc-body">
+              ${items.map(tx => {
+                const c = CATEGORIES[tx.category] || { emoji: '💗', name: '其他' };
+                return `
+                  <div class="acc-subrow">
+                    <span>${c.emoji} ${escapeHtml(tx.note || c.name)} <small style="color:var(--muted)">${escapeHtml(tx.time || '')}</small></span>
+                    <span style="display:flex;align-items:center;gap:6px">
+                      <strong style="color:var(--rose-text)">-${fmtRM(tx.amount)}</strong>
+                      <button type="button" class="del-btn" style="width:22px;height:22px;font-size:10px" onclick="deleteExpense('${escapeHtml(tx.id)}')">✕</button>
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 年度记录
+    function openYearModal() {
+      const picker = document.getElementById('yearPicker');
+      const currentYear = String(new Date().getFullYear());
+      const years = new Set([currentYear]);
+      state.expenses.forEach(e => {
+        if (e.date && e.date.length >= 4) years.add(e.date.slice(0, 4));
+      });
+      const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
+      picker.innerHTML = sortedYears.map(y => `<option value="${y}">${y} 年</option>`).join('');
+      if (!picker.value) picker.value = currentYear;
+      renderYearModal();
+      document.getElementById('yearModal').classList.add('open');
+    }
+
+    function renderYearModal() {
+      const yearStr = document.getElementById('yearPicker').value || String(new Date().getFullYear());
+      const yearTxs = state.expenses.filter(e => String(e.date).startsWith(yearStr));
+      const total = yearTxs.reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById('yearTotalText').textContent = fmtRM(total);
+
+      const listEl = document.getElementById('yearMonthList');
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        const mm = String(m).padStart(2, '0');
+        const mKey = `${yearStr}-${mm}`;
+        const mTxs = yearTxs.filter(e => String(e.date).startsWith(mKey));
+        const mSum = mTxs.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+        const dayMap = {};
+        mTxs.forEach(e => {
+          dayMap[e.date] = (dayMap[e.date] || 0) + Number(e.amount || 0);
+        });
+        const sortedDays = Object.keys(dayMap).sort((a, b) => b.localeCompare(a));
+
+        html += `
+          <div class="accordion">
+            <button type="button" class="acc-head" onclick="this.parentElement.classList.toggle('open')">
+              <span>${m} 月（${mTxs.length}笔）</span>
+              <span style="color:${mSum > 0 ? 'var(--rose-text)' : 'var(--muted)'}">${mSum > 0 ? '-' + fmtRM(mSum) : 'RM 0.00'} ▾</span>
+            </button>
+            <div class="acc-body">
+              ${sortedDays.length
+                ? sortedDays.map(d => `
+                    <div class="acc-subrow">
+                      <span>${d}</span>
+                      <strong style="color:var(--rose-text)">-${fmtRM(dayMap[d])}</strong>
+                    </div>
+                  `).join('')
+                : `<div style="font-size:12px;color:var(--muted);text-align:center;padding:6px">本月无记录</div>`}
+            </div>
+          </div>
+        `;
+      }
+      listEl.innerHTML = html;
+    }
+
+    // 备份与恢复
+    function openBackupModal() {
+      document.getElementById('backupText').value = JSON.stringify(state);
+      document.getElementById('backupModal').classList.add('open');
+    }
+
+    function downloadBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `小金库日记_备份_${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已开始下载 JSON 备份');
+    }
+
+    function copyBackupJson() {
+      const ta = document.getElementById('backupText');
+      ta.value = JSON.stringify(state);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('备份码已复制');
+      } catch {
+        showToast('复制失败，请手动长按复制');
+      }
+    }
+
+    function applyImportedObject(parsed) {
+      if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+      state = {
+        accounts: { ...defaultState().accounts, ...(parsed.accounts || {}) },
+        goal: { ...defaultState().goal, ...(parsed.goal || {}) },
+        adjustments: Array.isArray(parsed.adjustments) ? parsed.adjustments : [],
+        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+      };
+      saveState();
+      renderMain();
+      closeModal('backupModal');
+      showToast('备份数据已成功恢复 ✨');
+    }
+
+    function importBackupFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyImportedObject(JSON.parse(reader.result));
+        } catch {
+          showToast('JSON 文件格式不正确');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function importBackupText() {
+      try {
+        applyImportedObject(JSON.parse(document.getElementById('backupText').value));
+      } catch {
+        showToast('粘贴的 JSON 格式不正确');
+      }
+    }
+
+    function openConfirmClear() {
+      document.getElementById('confirmClearModal').classList.add('open');
+    }
+
+    function clearAllData() {
+      state = defaultState();
+      saveState();
+      closeModal('confirmClearModal');
+      closeModal('backupModal');
+      renderMain();
+      showToast('所有数据已清空');
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', renderMain);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) renderMain();
+    });
+  </script>
+</body>
+</html>
